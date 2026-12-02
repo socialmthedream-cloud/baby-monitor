@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f0c16">
+<title>Baby Monitor</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👶</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="wrap">
+  <!-- HOME: family code + choose what this phone is -->
+  <section id="home">
+    <header><h1>Baby Monitor<small>Monitor de bebé</small></h1><span class="chip"><span class="dot" id="linkDot"></span><span id="linkTxt">…</span></span></header>
+
+    <div class="card">
+      <h2>Family code · Código familiar</h2>
+      <p class="note" style="margin-top:4px">Type the same code on every phone. It pairs them, and keeps others out. <span class="es">Escribe el mismo código en cada teléfono.</span></p>
+      <div class="row"><input type="text" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Your code · Tu código"></div>
+      <p class="small" id="codeMsg" style="margin:8px 0 0">At least 8 letters or numbers · Mínimo 8 letras o números</p>
+      <div class="row"><button class="btn soft" id="genCode">🎲 Make one for me · Crear uno</button></div>
+    </div>
+
+    <p class="note">Pick what this phone does. <span class="es" style="display:inline">Elige qué hace este teléfono.</span></p>
+    <button class="big" id="pickCam"><span class="ic">📷</span><span><b>Camera · Cámara</b><span class="es">The phone next to the crib · El teléfono junto a la cuna</span></span></button>
+    <button class="big" id="pickParent"><span class="ic">👀</span><span><b>Parent · Papás</b><span class="es">Watch and listen from your phone · Ver y escuchar desde tu teléfono</span></span></button>
+
+    <div class="card">
+      <h2>Safety · Seguridad</h2>
+      <ul class="tips">
+        <li>Keep the phone and its cable at least 1 m from the crib, out of reach. <span class="es">Teléfono y cable a 1 m o más de la cuna.</span></li>
+        <li>A monitor helps, but it doesn't replace checking on the baby. <span class="es">No reemplaza ir a verlo.</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Privacy · Privacidad</h2>
+      <p class="note" style="margin-top:4px">Video and sound go straight from phone to phone, encrypted. Nothing is recorded or stored. A free connection service only introduces the phones to each other. <span class="es">El video va directo de teléfono a teléfono, cifrado. No se graba nada.</span></p>
+    </div>
+  </section>
+
+  <!-- CAMERA MODE -->
+  <section id="cam" hidden>
+    <header><h1>Camera<small>Cámara</small></h1><span class="chip"><span class="dot" id="camDot"></span><span id="camState">Off</span></span></header>
+    <div class="screen" id="camScreen">
+      <video id="camVideo" playsinline muted autoplay></video>
+      <div class="over" id="camOver"><div>Tap Start to turn on the camera<span class="es">Toca Iniciar para encender la cámara</span></div></div>
+    </div>
+    <div id="camErr" class="err" hidden></div>
+    <div class="row"><button class="btn wide" id="camStart">▶ Start · Iniciar</button></div>
+    <div class="row" id="camCtl" hidden>
+      <button class="btn soft" id="camFlip">🔄 Flip · Girar</button>
+      <button class="btn soft" id="camDark">🌙 Dark screen · Pantalla negra</button>
+    </div>
+    <div class="card" id="camInfo" hidden>
+      <b>Sound near the crib · Sonido en la cuna</b>
+      <div class="meter"><i id="camLvl"></i></div>
+      <p class="note" id="camWatchers">No one watching yet · Nadie mirando aún</p>
+      <p class="note" id="camNoiseTxt" hidden></p>
+    </div>
+    <div class="card">
+      <h2>Keep it running · Mantenlo encendido</h2>
+      <ul class="tips">
+        <li>Plug the phone in. <span class="es">Conéctalo al cargador.</span></li>
+        <li>Settings › Display &amp; Brightness › Auto-Lock › <b>Never</b>. If the screen locks, the camera stops. <span class="es">Ajustes › Pantalla y brillo › Bloqueo automático › Nunca.</span></li>
+        <li>Leave this page open on top. Use 🌙 Dark screen at night. <span class="es">Deja esta página abierta. Usa 🌙 de noche.</span></li>
+        <li>Turn on Do Not Disturb so calls don't interrupt. <span class="es">Activa No molestar.</span></li>
+      </ul>
+    </div>
+    <p class="row"><button class="btn soft wide" data-home>← Change mode · Cambiar modo</button></p>
+  </section>
+
+  <!-- PARENT MODE -->
+  <section id="par" hidden>
+    <header><h1>Live<small>En vivo</small></h1><span class="chip"><span class="dot" id="parDot"></span><span id="parState">Looking…</span></span></header>
+    <div class="screen" id="parScreen">
+      <video id="parVideo" playsinline autoplay muted></video>
+      <div class="over" id="parOver"><div id="parOverTxt">Waiting for the crib camera…</div></div>
+      <button class="fsbtn" id="parFs" hidden>⤢</button>
+    </div>
+    <div class="row"><button class="btn wide" id="parListen">🔊 Tap to listen · Toca para escuchar</button></div>
+    <div class="card">
+      <b>Sound · Sonido</b> <span class="small" id="parLvlTxt"></span>
+      <div class="meter"><i id="parLvl"></i></div>
+      <canvas class="hist" id="parHist" aria-label="Sound over the last 2 minutes"></canvas>
+      <p class="small" style="margin:4px 0 0">Last 2 minutes · Últimos 2 minutos</p>
+      <label class="sl">Cry alert · Alerta de llanto <span id="sensTxt"></span>
+        <input type="range" id="sens" min="0" max="5" step="1" value="3">
+      </label>
+      <p class="small" style="margin:2px 0 0">0 = off · apagada. Higher = alerts for softer sounds · Más alto = sonidos más suaves.</p>
+    </div>
+    <div class="card">
+      <b>Picture · Imagen</b>
+      <label class="sl">Brighten · Aclarar <span id="brTxt"></span>
+        <input type="range" id="bright" min="1" max="3" step="0.1" value="1">
+      </label>
+      <div class="row"><button class="btn soft wide" id="parWake">☀️ Keep my screen on · Pantalla encendida</button></div>
+    </div>
+    <div class="card">
+      <h2>White noise · Ruido blanco</h2>
+      <p class="note" style="margin-top:4px">Plays on the crib phone. <span class="es" style="display:inline">Suena en el teléfono de la cuna.</span></p>
+      <div class="seg" id="noiseKind">
+        <button data-k="white" aria-pressed="false">White</button>
+        <button data-k="pink" aria-pressed="true">Pink · Rosa</button>
+        <button data-k="brown" aria-pressed="false">Deep · Grave</button>
+      </div>
+      <label class="sl">Volume · Volumen <span id="volTxt"></span><input type="range" id="vol" min="0.05" max="1" step="0.05" value="0.4"></label>
+      <div class="row"><button class="btn wide soft" id="noiseBtn">▶ Play noise · Reproducir</button></div>
+      <p class="small" id="noiseState" style="margin:8px 0 0"></p>
+    </div>
+    <div class="card">
+      <h2>Good to know · Bueno saber</h2>
+      <ul class="tips">
+        <li>Keep this page open. If your phone locks, sound and alerts pause until you open it again. <span class="es">Si tu teléfono se bloquea, el sonido y las alertas se pausan.</span></li>
+        <li>Works on Wi-Fi and on mobile data. <span class="es">Funciona con Wi-Fi y datos móviles.</span></li>
+      </ul>
+    </div>
+    <p class="row"><button class="btn soft wide" data-home>← Change mode · Cambiar modo</button></p>
+  </section>
+</div>
+
+<div class="alertbar" id="alertBar" hidden>👶 Baby may be crying · Puede estar llorando <button id="alertOk">OK</button></div>
+<div class="blackout" id="blackout" hidden><div>🌙<br>Camera on · Cámara encendida<br><span style="font-size:13px">Tap to wake · Toca para ver</span></div></div>
+
+<script src="peerjs.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
